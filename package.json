@@ -25,8 +25,8 @@
     "cjs": "tsc",
     "umd": "rollup lib-esm/index.js -c rollup.config.mjs -o lib/index.umd.js -f umd",
     "dts": "rollup -c rollup.config-dts.mjs",
-    "test": "uvu -r tsm test",
-    "debug": "node -r ts-node/register test/debug.ts"
+    "test": "uvu -r tsx test",
+    "debug": "tsx test/debug.ts"
   },
   "dependencies": {
     "@mliebelt/pgn-parser": "^1.4.20",
@@ -41,9 +41,7 @@
     "@types/node": "^26.6.11",
     "rollup": "^4.69.0",
     "rollup-plugin-dts": "^6.4.1",
-    "ts-loader": "^9.5.1",
-    "ts-node": "^10.9.2",
-    "tsm": "^2.0.0",
+    "tsx": "^4.23.15",
     "typescript": "6.0.3",
     "uvu": "^0.5.6"
   }
