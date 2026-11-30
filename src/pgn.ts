@@ -473,7 +473,7 @@ export class PgnReader {
 
   writePgn(configuration: {} = {}): string {
     if (this.getGames()?.length === 0) return "";
-    return writeGame(this.getGame(this.currentGameIndex) || 0, configuration);
+    return writeGame(this.getGame(this.currentGameIndex), configuration);
   }
 
   /**
