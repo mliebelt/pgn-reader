@@ -9,6 +9,21 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Fixed
 
+## 1.2.32
+
+Published 2026-11-30.
+
+### Changed
+
+* [#262](https://github.com/mliebelt/pgn-reader/issues/262) Upgraded `@mliebelt/pgn-parser` to 1.4.20 (reads a `;` end-of-line comment on the last line, reads comments after a variation) and `@mliebelt/pgn-writer` to 1.1.0 (works directly on the parse tree of `pgn-parser`, no dependency on `pgn-reader` any more, ships its type declarations). The output of the writer did not change.
+* [#262](https://github.com/mliebelt/pgn-reader/issues/262) Replaced `tsm` by `tsx` for running the tests, removed the unused `ts-node` and `ts-loader`. No known vulnerabilities in the dependencies any more. Updated `rollup` and `@types/node`.
+* The changelog is named `CHANGELOG.md` now, like in the other repositories.
+
+### Fixed
+
+* The repository in `package.json` (shown on npmjs) pointed to `PgnViewerJS`, it is `pgn-reader` now
+* Removed a dead fallback in `PgnReader.writePgn` that was reported by the type declarations of the writer. The behaviour did not change.
+
 ## 1.2.31
 
 Published 2026-11-25.
