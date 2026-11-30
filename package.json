@@ -29,7 +29,7 @@
     "debug": "node -r ts-node/register test/debug.ts"
   },
   "dependencies": {
-    "@mliebelt/pgn-parser": "^1.4.16",
+    "@mliebelt/pgn-parser": "^1.4.20",
     "@mliebelt/pgn-types": "^1.0.4",
     "@mliebelt/pgn-writer": "^1.0.5",
     "chess.js": "^1.4.0",
@@ -38,8 +38,8 @@
   "devDependencies": {
     "@rollup/plugin-commonjs": "^29.0.2",
     "@rollup/plugin-node-resolve": "16.0.3",
-    "@types/node": "^26.0.0",
-    "rollup": "^4.9.4",
+    "@types/node": "^26.6.11",
+    "rollup": "^4.69.0",
     "rollup-plugin-dts": "^6.4.1",
     "ts-loader": "^9.5.1",
     "ts-node": "^10.9.2",
