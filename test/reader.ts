@@ -1087,6 +1087,65 @@ Nc3 Qa5 4. Nf3 Bg4 5. h3*`;
   reader.loadOne(0);
 });
 
+const THREE_GAMES =
+  '[White "A"]\n{GC A} 1. e4 e5 *\n\n' +
+  '[White "B"]\n{GC B} 1. d4 d5 2. c4 *\n\n' +
+  '[White "C"]\n[SetUp "1"]\n[FEN "4k3/8/8/8/8/8/8/4K2R w K - 0 1"]\n\n1. Kf2 *';
+const sans = (moves) => moves.map((m) => m.notation.notation).join(" ");
+
+manyGames("should return tags, game comment and moves of the game given by getGame(index) (#475)", () => {
+  const reader = new PgnReader({ pgn: THREE_GAMES, manyGames: true });
+  const b = reader.getGame(1);
+  assert.is(b.tags.White, "B");
+  assert.is(b.gameComment.comment, "GC B");
+  assert.is(sans(b.moves), "d4 d5 c4");
+  assert.is(b.moves[2].fen, "rnbqkbnr/ppp1pppp/8/3p4/2PP4/8/PP2PPPP/RNBQKBNR b KQkq - 0 2");
+  const a = reader.getGame(0);
+  assert.is(a.tags.White, "A");
+  assert.is(a.gameComment.comment, "GC A");
+  assert.is(sans(a.moves), "e4 e5");
+});
+
+manyGames("should read the moves of getGame(index) from the start position of that game", () => {
+  const reader = new PgnReader({ pgn: THREE_GAMES, manyGames: true });
+  const c = reader.getGame(2);
+  assert.is(sans(c.moves), "Kf2");
+  assert.is(c.gameComment, undefined);
+  assert.is(c.moves[0].fen, "4k3/8/8/8/8/8/5K2/7R b - - 1 1");
+});
+
+manyGames("should not change the current game when calling getGame for another game", () => {
+  const reader = new PgnReader({ pgn: THREE_GAMES, manyGames: true });
+  reader.getGame(1);
+  reader.getGame(2);
+  assert.is(reader.currentGameIndex, 0);
+  assert.is(sans(reader.getMoves()), "e4 e5");
+  assert.is(reader.getTags().White, "A");
+  assert.is(reader.getEndGame(), "*");
+  assert.is(reader.configuration.position, "start");
+});
+
+manyGames("should return the right games after switching with loadOne", () => {
+  const reader = new PgnReader({ pgn: THREE_GAMES, manyGames: true });
+  reader.loadOne(1);
+  assert.is(sans(reader.getGame(1).moves), "d4 d5 c4");
+  assert.is(sans(reader.getGame(0).moves), "e4 e5");
+  assert.is(reader.writePgn(), '[White "B"]\n[Result "*"]\n\n{GC B} 1. d4 d5 2. c4 *');
+});
+
+manyGames("should include moves added to the current game in getGame(current)", () => {
+  const reader = new PgnReader({ pgn: THREE_GAMES, manyGames: true });
+  reader.addMove({ from: "g1", to: "f3" }, 1);
+  assert.is(sans(reader.getGame(0).moves), "e4 e5 Nf3");
+  assert.is(sans(reader.getGame(1).moves), "d4 d5 c4");
+});
+
+manyGames("should return no moves for an index that does not exist", () => {
+  const reader = new PgnReader({ pgn: THREE_GAMES, manyGames: true });
+  assert.equal(reader.getGame(3), { moves: [] });
+  assert.equal(reader.getGame(-1), { moves: [] });
+});
+
 manyGames.run();
 
 const nextMoves = suite("When wanting to get possible next moves");

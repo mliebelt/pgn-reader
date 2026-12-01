@@ -208,17 +208,35 @@ export class PgnReader {
       this.loadPgn();
     }
   }
+  /**
+   * Returns the game with the given index: tags, game comment and moves (read and checked, with positions).
+   * For the current game, the moves are the ones of the reader, including changes made since loading.
+   * For another game, its moves are read by a separate reader, so the state of this reader (current game,
+   * moves, position) does not change.
+   * @param index the index of the game in `getGames()`
+   */
   getGame(index: number): PgnGame {
-    // this.loadOne(index)
     if (this.games === undefined || !this.games[index]) {
       return { moves: [] };
     }
-    let tags: Tags = this.games[index]?.tags || <Tags>{};
-    return {
-      moves: this.getMoves(),
-      gameComment: this.getGameComment(),
-      tags: tags,
-    };
+    const game = this.games[index];
+    let tags: Tags = game.tags || <Tags>{};
+    const gameComment = game.gameComment ? game.gameComment : undefined;
+    if (index === this.currentGameIndex) {
+      return { moves: this.getMoves(), gameComment: gameComment, tags: tags };
+    }
+    const other = new PgnReader({
+      ...this.configuration,
+      pgn: "*",
+      manyGames: true, // position from the tags of the game, not from the configuration
+      lazyLoad: true,
+      mode: undefined,
+      startPlay: undefined,
+      hideMovesBefore: false,
+    });
+    other.games = this.games;
+    other.loadOne(index);
+    return { moves: other.getMoves(), gameComment: gameComment, tags: tags };
   }
   possibleMoves(move: number | string): Map<Field, Field[]> {
     let _fen = typeof move === "number" ? this.getMove(move as undefined as number).fen : move;
