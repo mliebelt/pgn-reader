@@ -9,6 +9,18 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Fixed
 
+## 1.2.33
+
+Published 2026-12-01.
+
+### Changed
+
+* CI runs the tests on Node 22, 24 and 26 (Node 20 is end of life). No change for users of the package.
+
+### Fixed
+
+* [#266](https://github.com/mliebelt/pgn-reader/issues/266) `getGame(index)` returns the moves and the game comment of game `index`. Before, it returned the tags of game `index`, but the moves and the game comment of the current game (reported in [pgn-viewer#475](https://github.com/mliebelt/pgn-viewer/issues/475)). The state of the reader (current game, moves, position) does not change.
+
 ## 1.2.32
 
 Published 2026-11-30.
