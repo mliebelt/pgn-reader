@@ -773,12 +773,20 @@ writingPgn("should write the notation for a main line including comments", () =>
   assert.equal(res, "{FIRST} 1. e4 {THIRD} e5 {FOURTH} 2. Nf3 Nc6 3. Bb5");
 });
 
-writingPgn("should write all NAGs in the $<NUMBER> format", () => {
+writingPgn("should write the NAGs as symbols by default (writer 1.2.0)", () => {
   const reader = new PgnReader({
     pgn: "1. e4! e5? 2. Nf3!! Nc6?? 3. Bb5?! a6!?",
   });
   const res = reader.writePgn();
-  assert.equal(res, "1. e4$1 e5$2 2. Nf3$3 Nc6$4 3. Bb5$6 a6$5");
+  assert.equal(res, "1. e4! e5? 2. Nf3!! Nc6?? 3. Bb5?! a6!?");
+});
+
+writingPgn("should write all NAGs in the $<NUMBER> format with the option nags: standard", () => {
+  const reader = new PgnReader({
+    pgn: "1. e4! e5? 2. Nf3!! Nc6?? 3. Bb5?! a6!?",
+  });
+  const res = reader.writePgn({ nags: "standard" });
+  assert.equal(res, "1. e4 $1 e5 $2 2. Nf3 $3 Nc6 $4 3. Bb5 $6 a6 $5");
 });
 
 writingPgn("should write the notation for a main line with one variation", () => {
@@ -913,7 +921,8 @@ sanSuite("should get correct san independent of the source format", () => {
 sanSuite("should get correct san with NAGs", () => {
   const reader = new PgnReader({ pgn: "e4!?$13$27" });
   assert.equal(reader.sanWithNags(reader.getMove(0)), "e4⁉∞○");
-  assert.equal(reader.writePgn(), "1. e4$5$13$27");
+  assert.equal(reader.writePgn(), "1. e4!? ∞ $27");
+  assert.equal(reader.writePgn({ nags: "standard" }), "1. e4 $5 $13 $27");
 });
 
 sanSuite("should emmit correct discriminator", () => {

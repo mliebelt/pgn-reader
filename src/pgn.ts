@@ -1,6 +1,6 @@
 import { parse, ParseTree } from "@mliebelt/pgn-parser";
 import { Color, Field, GameComment, Message, PgnReaderMove, PgnGame, PgnMove, PgnDate, PgnTime, TimeControl, Tags } from "@mliebelt/pgn-types";
-import { writeGame } from "@mliebelt/pgn-writer";
+import { writeGame, PgnWriterConfiguration } from "@mliebelt/pgn-writer";
 // import { PROMOTIONS, SAN, FEN} from "@mliebelt/pgn-types";
 import { SAN, FEN } from "./types";
 import { Chess, Move, SQUARES } from "chess.js";
@@ -489,7 +489,7 @@ export class PgnReader {
     return this.getMoves()[move.prev] && this.getMoves()[move.prev].variations.length > 0;
   }
 
-  writePgn(configuration: {} = {}): string {
+  writePgn(configuration: PgnWriterConfiguration = {}): string {
     if (this.getGames()?.length === 0) return "";
     return writeGame(this.getGame(this.currentGameIndex), configuration);
   }
