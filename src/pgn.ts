@@ -97,6 +97,34 @@ export class PgnReader {
     }
   }
   /**
+   * Fallback for moves chess.js rejects although they are unique, like pawn captures
+   * written without 'x' (`bc3`, `ba8=Q`, see issue #269). Searches the legal moves for
+   * exactly one that matches what the parser read: piece, target square, origin (`disc`)
+   * and promotion. A pawn move only matches a capture if its file is given, so `d5`
+   * never becomes `exd5`.
+   * @param notation the notation of the move as read by the parser
+   * @return {Move | null} the move played, or null if none or several moves match
+   */
+  private tryMoveByNotation(notation: PgnReaderMove["notation"]): Move | null {
+    if (!notation.col || !notation.row) {
+      return null;
+    }
+    const piece = (notation.fig || "p").toLowerCase();
+    const to = notation.col + notation.row;
+    const disc = notation.disc || "";
+    const promotion = notation.promotion ? notation.promotion.replace("=", "").toLowerCase() : undefined;
+    const candidates = this.chess.moves({ verbose: true }).filter((m) => {
+      if (m.piece !== piece || m.to !== to) return false;
+      if (!disc.split("").every((c) => m.from.includes(c))) return false;
+      if (piece === "p" && m.from[0] !== m.to[0] && disc === "") return false;
+      return (m.promotion || undefined) === promotion;
+    });
+    if (candidates.length !== 1) {
+      return null;
+    }
+    return this.tryMove({ from: candidates[0].from, to: candidates[0].to, promotion: candidates[0].promotion });
+  }
+  /**
    * Returns the real notation from the move (excluding NAGs).
    * @param move given move in JSON notation
    * @return {*} the SAN string created from the move
@@ -591,6 +619,9 @@ export class PgnReader {
           let pgn_move = this.tryMove(_move.notation.notation, true);
           if (pgn_move === null) {
             pgn_move = this.tryMove(_move.notation.notation, false);
+            if (pgn_move === null) {
+              pgn_move = this.tryMoveByNotation(_move.notation);
+            }
             if (pgn_move === null) {
               throw new Error("No legal move: " + _move.notation.notation);
             }

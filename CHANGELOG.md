@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 This project adheres to [Semantic Versioning](http://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+* [#269](https://github.com/mliebelt/pgn-reader/issues/269) Pawn captures written without `x` (`bc3`, `ba8=Q`) are read now (before: `No legal move`), when exactly one legal move matches. They are written in correct SAN (`bxc3`). Piece captures without `x` (`Bc6`) were already read since chess.js 1.4.
+
 ## 1.3.0
 
 Published 2026-12-07.
