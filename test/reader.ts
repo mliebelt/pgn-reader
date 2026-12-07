@@ -1705,3 +1705,42 @@ pgnNewChessJsVersion("Should read pgn, and have correct information about ", () 
 });
 
 pgnNewChessJsVersion.run();
+
+const capturesWithoutX = suite("When captures are written without 'x' (issue #269)");
+
+capturesWithoutX("should read a piece capture without 'x' (Bc6)", () => {
+  const reader = new PgnReader({ pgn: "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Bc6 dxc6" });
+  assert.is(reader.getMove(6).notation.notation, "Bxc6");
+  assert.is(reader.writePgn(), "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Bxc6 dxc6");
+});
+
+capturesWithoutX("should read a pawn capture without 'x' (bc3)", () => {
+  const reader = new PgnReader({ pgn: "1. d4 d5 2. c4 e6 3. Nc3 Bb4 4. a3 Bc3 5. bc3 Nf6" });
+  assert.is(reader.getMove(7).notation.notation, "Bxc3+");
+  assert.is(reader.getMove(8).notation.notation, "bxc3");
+  assert.is(reader.writePgn(), "1. d4 d5 2. c4 e6 3. Nc3 Bb4 4. a3 Bxc3+ 5. bxc3 Nf6");
+});
+
+capturesWithoutX("should read a promotion with capture without 'x' (ba8=Q)", () => {
+  const reader = new PgnReader({ pgn: '[SetUp "1"]\n[FEN "r3k3/1P6/8/8/8/8/8/4K3 w - - 0 1"]\n\n1. ba8=Q+ *' });
+  assert.is(reader.getMove(0).notation.notation, "bxa8=Q+");
+});
+
+capturesWithoutX("should read a piece capture with disambiguation without 'x' (Ncd5)", () => {
+  const reader = new PgnReader({ pgn: "1. Nc3 d5 2. Nh3 e6 3. Nf4 a6 4. Ncd5" });
+  assert.is(reader.getMove(6).notation.notation, "Ncxd5");
+});
+
+capturesWithoutX("should throw for an ambiguous capture without 'x' (Nd5)", () => {
+  assert.throws(() => {
+    new PgnReader({ pgn: "1. Nc3 d5 2. Nh3 e6 3. Nf4 a6 4. Nd5" }).loadPgn();
+  }, "No legal move: Nd5");
+});
+
+capturesWithoutX("should not read a pawn move without file as capture (d5)", () => {
+  assert.throws(() => {
+    new PgnReader({ pgn: "1. e4 d5 2. d5" }).loadPgn();
+  }, "No legal move: d5");
+});
+
+capturesWithoutX.run();
