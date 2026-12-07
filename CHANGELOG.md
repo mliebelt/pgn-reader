@@ -10,6 +10,7 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 * Update to `pgn-writer` ^1.2.0. **`writePgn()` writes NAGs differently**: as symbols by default (`1. e4! e5 ⩲`, instead of `1. e4$1 e5$14`), with `writePgn({ nags: 'standard' })` always as `$<number>` with one space before (`1. e4 $1 e5 $14`). Other values: `core`, `all`. Commands inside comments (`[%clk]`, `[%eval]`, ...) are written together with the text as one comment. The parameter of `writePgn` is typed now (`PgnWriterConfiguration`). Details in the changelog of `pgn-writer`.
 ### Fixed
 
+* [#272](https://github.com/mliebelt/pgn-reader/issues/272) The tag `FEN` defines the start position also without the tag `SetUp` (before: `No legal move`). `SetUp "0"` still forces the standard start position.
 * [#113](https://github.com/mliebelt/pgn-reader/issues/113) Null moves (`--`, `Z0`) are complete now: a black null move has a move number, and the variations of a null move are read (before, they were not read, and `writePgn()` lost moves of them).
 
 ## 1.2.33

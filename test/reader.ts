@@ -466,6 +466,33 @@ tags("should have tag mapped to FEN", (context) => {
   assert.equal(context.reader2.configuration.position, "8/p6p/P5p1/8/4p1K1/6q1/5k2/8 w - - 12 57");
 });
 
+const fenAfterE4 = "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1";
+
+tags("should take the position of the FEN tag without a SetUp tag (#272)", () => {
+  const reader = new PgnReader({ pgn: `[FEN "${fenAfterE4}"] 1... e5 *` });
+  assert.equal(reader.configuration.position, fenAfterE4);
+  assert.equal(reader.getMove(0).turn, "b");
+  assert.equal(reader.writePgn(), `[Result "*"]\n[FEN "${fenAfterE4}"]\n\n1... e5 *`);
+});
+
+tags("should ignore the FEN tag if SetUp is 0", () => {
+  const reader = new PgnReader({ pgn: `[SetUp "0"] [FEN "${fenAfterE4}"] 1. d4 *` });
+  assert.equal(reader.configuration.position, "start");
+});
+
+tags("should take the position of each game when reading many games (#272)", () => {
+  const reader = new PgnReader({
+    pgn: `[FEN "${fenAfterE4}"]\n\n1... e5 *\n\n[Event "B"]\n\n1. d4 *\n\n[SetUp "1"]\n[FEN "${fenAfterE4}"]\n\n1... c5 *`,
+    manyGames: true,
+  });
+  reader.loadOne(0);
+  assert.equal(reader.getMove(0).notation.notation, "e5");
+  reader.loadOne(1);
+  assert.equal(reader.getMove(0).notation.notation, "d4");
+  reader.loadOne(2);
+  assert.equal(reader.getMove(0).notation.notation, "c5");
+});
+
 tags("should accept variations of case in tags", () => {
   let pgn = new PgnReader({
     pgn: '[Setup "1"] [fen "8/p6p/P5p1/8/4p1K1/6q1/5k2/8 w - - 12 57"] *',
