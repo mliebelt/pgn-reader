@@ -26,7 +26,8 @@
     "umd": "rollup lib-esm/index.js -c rollup.config.mjs -o lib/index.umd.js -f umd",
     "dts": "rollup -c rollup.config-dts.mjs",
     "test": "uvu -r tsx test",
-    "debug": "tsx test/debug.ts"
+    "debug": "tsx test/debug.ts",
+    "prepare": "npm run build && npm test"
   },
   "dependencies": {
     "@mliebelt/pgn-parser": "^1.5.0",
