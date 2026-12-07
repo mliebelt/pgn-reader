@@ -169,22 +169,16 @@ export class PgnReader {
   }
   loadOne(game: ParseTree | number) {
     let interpretHeaders = (_game: ParseTree): void => {
-      if (_game.tags?.SetUp) {
-        const setup = _game.tags?.SetUp;
-        if (setup === "0") {
-          this.configuration.position = "start";
-        } else {
-          this.configuration.position = _game.tags.FEN;
-        }
-      } else {
-        if (this.configuration.manyGames == true) {
-          this.configuration.position = "start";
-        } else {
-          if (this.configuration.position && !this.configuration.position.startsWith("start")) {
-            _game.tags.SetUp = "1";
-            _game.tags.FEN = this.configuration.position;
-          }
-        }
+      // The FEN tag alone defines the start position (PGN spec 1.1), `SetUp "0"` (legacy) overrules it
+      if (_game.tags?.SetUp === "0") {
+        this.configuration.position = "start";
+      } else if (_game.tags?.FEN) {
+        this.configuration.position = _game.tags.FEN;
+      } else if (this.configuration.manyGames == true) {
+        this.configuration.position = "start";
+      } else if (this.configuration.position && !this.configuration.position.startsWith("start")) {
+        _game.tags.SetUp = "1";
+        _game.tags.FEN = this.configuration.position;
       }
       if (_game.tags.Result) {
         this.endGame = _game.tags.Result;
