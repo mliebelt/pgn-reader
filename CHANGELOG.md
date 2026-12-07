@@ -11,6 +11,7 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 ### Fixed
 
 * [#272](https://github.com/mliebelt/pgn-reader/issues/272) The tag `FEN` defines the start position also without the tag `SetUp` (before: `No legal move`). `SetUp "0"` still forces the standard start position.
+* [#113](https://github.com/mliebelt/pgn-reader/issues/113) Null moves (`--`, `Z0`) are complete now: a black null move has a move number, and the variations of a null move are read (before, they were not read, and `writePgn()` lost moves of them).
 
 ## 1.2.33
 

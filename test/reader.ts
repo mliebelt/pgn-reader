@@ -1665,6 +1665,32 @@ pgnNullMoves("should read null moves at the beginning", () => {
   const reader = new PgnReader({ pgn: "1. -- e5 2. -- Nf6 3. -- Bc5 4. -- O-O" });
   assert.equal(reader.getMoves().length, 8);
 });
+pgnNullMoves("should only change the side to move", () => {
+  const reader = new PgnReader({ pgn: "1. e4 -- 2. d4" });
+  assert.equal(reader.getMove(1).fen, "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2");
+  assert.equal(reader.getMove(2).fen, "rnbqkbnr/pppppppp/8/8/3PP3/8/PPP2PPP/RNBQKBNR b KQkq - 0 2");
+});
+pgnNullMoves("should set the move number of null moves of both colors", () => {
+  const reader = new PgnReader({ pgn: "1. e4 -- 2. -- e5" });
+  assert.equal(
+    reader.getMoves().map((m) => m.moveNumber),
+    [1, 1, 2, 2]
+  );
+});
+pgnNullMoves("should read the variations of a null move", () => {
+  const reader = new PgnReader({ pgn: "1. e4 e5 2. -- (2. Nf3 Nc6) Nf6" });
+  assert.equal(reader.getMoves().length, 6);
+  const variation = reader.getMove(2).variations[0];
+  assert.equal(variation.notation.notation, "Nf3");
+  assert.equal(variation.prev, 1);
+  assert.equal(reader.getMove(variation.next).notation.notation, "Nc6");
+  assert.equal(reader.writePgn(), "1. e4 e5 2. Z0 ( 2. Nf3 Nc6 ) Nf6");
+});
+pgnNullMoves("should read a null move inside a variation", () => {
+  const reader = new PgnReader({ pgn: "1. e4 e5 (1... -- 2. d4) 2. Nf3" });
+  assert.equal(reader.getMove(2).moveNumber, 1);
+  assert.equal(reader.writePgn(), "1. e4 e5 ( 1... Z0 2. d4 ) 2. Nf3");
+});
 
 pgnNullMoves.run();
 

@@ -581,14 +581,8 @@ export class PgnReader {
           this.setToStart();
         }
         if (_move.notation?.notation == "Z0") {
-          // Handle Z0 notation
-          if (_move.prev) {
-            _move.fen = this.toggleTurnInFen(this.getMove(_move.prev).fen);
-          } else {
-            _move.fen = this.toggleTurnInFen(this.chess.fen());
-          }
-
-          // console.log("Z0 FEN: ", _move.fen);
+          // Null move (`Z0` or `--`): the pieces stay, only the side to move changes
+          _move.fen = this.toggleTurnInFen(this.chess.fen());
         } else {
           // Handle other notations
           // TODO: It is not possible to use here `san` instead of  the ugly `notation.notation`. In case of `Pe4`
@@ -616,12 +610,12 @@ export class PgnReader {
           } else if (this.chess.isCheck()) {
             _move.notation.check = "+";
           }
-          _move.moveNumber = getMoveNumberFromPosition(fen);
-
-          move.variations.forEach(function (variation) {
-            eachMoveVariation(variation, level + 1, prev);
-          });
         }
+        _move.moveNumber = getMoveNumberFromPosition(_move.fen);
+
+        move.variations.forEach(function (variation) {
+          eachMoveVariation(variation, level + 1, prev);
+        });
       });
     };
     eachMoveVariation(movesMainLine, 0, null);
