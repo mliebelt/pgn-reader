@@ -3,11 +3,15 @@
 All notable changes to this project will be documented in this file.
 This project adheres to [Semantic Versioning](http://semver.org/).
 
-## Unknown version
+## 1.3.0
+
+Published 2026-12-07.
 
 ### Changed
 
+* Update to `pgn-parser` ^1.5.0: more NAG glyphs are read, empty variations are ignored, and `↑` / `→` are read as `$36` / `$40` (they were swapped before). Details in the changelog of `pgn-parser`.
 * Update to `pgn-writer` ^1.2.0. **`writePgn()` writes NAGs differently**: as symbols by default (`1. e4! e5 ⩲`, instead of `1. e4$1 e5$14`), with `writePgn({ nags: 'standard' })` always as `$<number>` with one space before (`1. e4 $1 e5 $14`). Other values: `core`, `all`. Commands inside comments (`[%clk]`, `[%eval]`, ...) are written together with the text as one comment. The parameter of `writePgn` is typed now (`PgnWriterConfiguration`). Details in the changelog of `pgn-writer`.
+
 ### Fixed
 
 * [#272](https://github.com/mliebelt/pgn-reader/issues/272) The tag `FEN` defines the start position also without the tag `SetUp` (before: `No legal move`). `SetUp "0"` still forces the standard start position.
