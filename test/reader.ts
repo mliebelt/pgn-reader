@@ -233,6 +233,67 @@ config("should ensure that startPlay works", () => {
   assert.is(reader.getMove(0).notation.notation, "e4");
 });
 
+const HIDE_PGN = "1. e4 e5 (1... c5 2. Nf3 d6) 2. Nf3 $1 Nc6 (2... d6 3. d4) 3. Bb5 {Spanish} a6 *";
+const FEN_AFTER_E4 = "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1";
+const FEN_AFTER_E5 = "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2";
+const FEN_AFTER_NF3 = "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2";
+const hideBefore = (startPlay: number | string, pgn = HIDE_PGN) => new PgnReader({ pgn, startPlay, hideMovesBefore: true });
+
+// FEN_AFTER_NF3: the position after the move `Nf3`, so this is the first move shown
+for (const startPlay of [3, "3", "Nf3", FEN_AFTER_NF3]) {
+  config(`should hide the moves before startPlay: ${startPlay} (mliebelt/pgn-viewer#790)`, () => {
+    const reader = hideBefore(startPlay);
+    assert.equal(
+      reader.getMoves().map((m) => m.notation.notation),
+      ["Nf3", "Nc6", "d6", "d4", "Bb5", "a6"],
+    );
+    assert.equal(
+      reader.getMoves().map((m) => m.moveNumber),
+      [2, 2, 2, 3, 3, 3],
+    );
+    assert.is(reader.configuration.position, FEN_AFTER_E5);
+    assert.is(reader.getMove(0).fen, FEN_AFTER_NF3);
+    assert.is(reader.getMove(0).prev, undefined);
+  });
+}
+
+config("should write the game without the hidden moves", () => {
+  assert.is(
+    hideBefore(3).writePgn(),
+    `[Result "*"]\n[SetUp "1"]\n[FEN "${FEN_AFTER_E5}"]\n\n2. Nf3! Nc6 ( 2... d6 3. d4 ) 3. Bb5 {Spanish} a6 *`,
+  );
+});
+
+config("should hide the moves before a black move, and keep its variations", () => {
+  const reader = hideBefore("e5");
+  assert.is(reader.configuration.position, FEN_AFTER_E4);
+  assert.is(reader.getMove(0).turn, "b");
+  assert.is(reader.getMove(0).moveNumber, 1);
+  assert.is(reader.getMove(0).variations.length, 1);
+  assert.is(reader.getMove(0).variations[0].notation.notation, "c5");
+});
+
+// 1, e4: nothing to hide. d4: only in a variation. 100, a3: does not exist.
+for (const startPlay of [1, "e4", "d4", 100, "a3"]) {
+  config(`should keep the whole game for startPlay: ${startPlay}`, () => {
+    const reader = hideBefore(startPlay);
+    assert.is(reader.getMoves().length, 11);
+    assert.is(reader.configuration.position, "start");
+  });
+}
+
+config("should keep the other games if moves are hidden", () => {
+  const reader = new PgnReader({ pgn: "1. e4 e5 2. Nf3 *\n\n1. d4 d5 *", manyGames: true, startPlay: 3, hideMovesBefore: true });
+  assert.is(reader.getGames().length, 2);
+  assert.is(reader.getMoves().length, 1);
+  reader.loadOne(1);
+  assert.is(reader.getMoves().length, 2);
+  assert.is(reader.getMove(0).notation.notation, "d4");
+  reader.loadOne(0);
+  assert.is(reader.getMoves().length, 1);
+  assert.is(reader.getMove(0).notation.notation, "Nf3");
+});
+
 config.run();
 
 const formats = suite("When reading various formats");
