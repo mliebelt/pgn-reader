@@ -3,7 +3,9 @@
 All notable changes to this project will be documented in this file.
 This project adheres to [Semantic Versioning](http://semver.org/).
 
-## Unknown version
+## 1.3.2
+
+Published 2026-12-17.
 
 ### Fixed
 
