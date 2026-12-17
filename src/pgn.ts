@@ -221,14 +221,42 @@ export class PgnReader {
     // Read a copy, readMoves changes the moves in place (#259)
     this.readMoves(structuredClone(_game.moves));
     if (this.configuration.startPlay && this.configuration.hideMovesBefore) {
-      let new_fen = this.deleteMovesBefore(this.configuration.startPlay);
-      let new_pgn = this.writePgn();
+      const start = this.findMainLineMove(this.configuration.startPlay);
       this.configuration.startPlay = null;
       this.configuration.hideMovesBefore = false;
-      this.configuration.pgn = new_pgn;
-      this.configuration.position = new_fen;
-      this.loadPgn();
+      if (start && start.position > 0) {
+        // The game starts with the given move: cut the main line, and use the position before the move
+        const shortGame: ParseTree = {
+          ..._game,
+          tags: { ..._game.tags, SetUp: "1", FEN: this.getMove(start.move.prev).fen },
+          moves: _game.moves.slice(start.position),
+        };
+        const index = this.games ? this.games.indexOf(_game) : -1;
+        if (index >= 0) {
+          this.games[index] = shortGame;
+        }
+        interpretHeaders(shortGame);
+        this.readMoves(structuredClone(shortGame.moves));
+      }
     }
+  }
+  /**
+   * Finds a move in the main line only, see `findMove()` for the possible values.
+   * @return the move and its position in the main line (starting with 0), or undefined if there is no such move
+   */
+  private findMainLineMove(moveRep: number | string): { move: PgnReaderMove; position: number } | undefined {
+    const isNumber = !isNaN(moveRep as number);
+    let move = this.getMove(0);
+    for (let position = 0; move; position++) {
+      const found = isNumber
+        ? position === Number(moveRep) - 1
+        : move.fen.startsWith(moveRep as string) || move.notation.notation === moveRep;
+      if (found) {
+        return { move, position };
+      }
+      move = move.next ? this.getMove(move.next) : undefined;
+    }
+    return undefined;
   }
   /**
    * Returns the game with the given index: tags, game comment and moves (read and checked, with positions).

@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 This project adheres to [Semantic Versioning](http://semver.org/).
 
+## Unknown version
+
+### Fixed
+
+* `startPlay` together with `hideMovesBefore` works again (see [pgn-viewer#790](https://github.com/mliebelt/pgn-viewer/issues/790)). Before, reading the game failed for most start moves, e.g. with `Cannot read properties of null (reading 'index')`.
+  * The game starts with the given move, the position before it is the start position (tags `SetUp` and `FEN`). Variations of the remaining moves are kept.
+  * The start move has to be in the main line. If it is the first move, only part of a variation, or does not exist, the whole game is kept.
+  * With `manyGames`, the other games are kept.
+
 ## 1.3.1
 
 Published 2026-12-07.
