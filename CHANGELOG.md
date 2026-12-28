@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 This project adheres to [Semantic Versioning](http://semver.org/).
 
+## 1.3.3
+
+Published 2026-12-28.
+
+### Fixed
+
+* Update to `pgn-parser` ^1.6.0. Details in the changelog of `pgn-parser`.
+  * NAGs and comments directly after a move are read in any order, like `e4 {comment} $1` (before: reading the game failed).
+  * Lines that start with `%` are ignored (escape mechanism of the PGN specification), instead of failing to read the game.
+  * Messages of a comment after the last variation are not added twice any more.
+
 ## 1.3.2
 
 Published 2026-12-17.
