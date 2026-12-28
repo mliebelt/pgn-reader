@@ -1805,3 +1805,25 @@ capturesWithoutX("should not read a pawn move without file as capture (d5)", () 
 });
 
 capturesWithoutX.run();
+
+const parserFixes = suite("When reading PGN that needs pgn-parser 1.6");
+
+parserFixes("should read a NAG after a comment", () => {
+  const reader = new PgnReader({ pgn: "1. e4 {comment} $1 e5 *" });
+  assert.is(reader.getMoves().length, 2);
+  assert.equal(reader.getMove(0).nag, ["$1"]);
+  assert.is(reader.getMove(0).commentAfter, "comment");
+});
+
+parserFixes("should ignore lines that start with %", () => {
+  const reader = new PgnReader({ pgn: "% first line\n1. e4 e5\n% between the moves\n2. Nf3 *" });
+  assert.is(reader.getMoves().length, 3);
+  assert.is(reader.getMove(2).notation.notation, "Nf3");
+});
+
+parserFixes("should ignore lines that start with % with many games", () => {
+  const reader = new PgnReader({ pgn: "1. e4 *\n\n% second game\n1. d4 *", manyGames: true });
+  assert.is(reader.getGames().length, 2);
+});
+
+parserFixes.run();
