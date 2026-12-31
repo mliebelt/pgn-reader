@@ -3,6 +3,23 @@
 All notable changes to this project will be documented in this file.
 This project adheres to [Semantic Versioning](http://semver.org/).
 
+## 1.4.0
+
+Published 2026-12-31.
+
+### Changed
+
+* Update to `pgn-parser` ^1.7.0. Details in the changelog of `pgn-parser`.
+  * Notation of the FIDE Laws of Chess is read: castling with zeros (`0-0`, `0-0-0`), `++` for checkmate, and `e.p.` after moves in long form (before: reading the game failed). The moves are written in correct SAN. `++` for a move that is only check is written as `+`.
+* Update to `pgn-writer` ^1.3.0, so there are new options for `writePgn()`. Details in the changelog of `pgn-writer`.
+  * **`writePgn()` writes draw offers as `(=)`** (before: they were lost). As this is not valid PGN, use `writePgn({ drawOffer: 'no' })` to omit them.
+  * `writePgn({ locale: 'de' })` writes the piece letters of the given language.
+
+### Fixed
+
+* The tags `Time` and `UTCTime` are read with a fraction of a second (before: reading the game failed).
+* `writePgn()` escapes double quotes and backslashes in tag values. Tags with the value `0` are not lost any more, unrated players are written as `-`.
+
 ## 1.3.3
 
 Published 2026-12-28.
