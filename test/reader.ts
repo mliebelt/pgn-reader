@@ -1827,3 +1827,54 @@ parserFixes("should ignore lines that start with % with many games", () => {
 });
 
 parserFixes.run();
+
+const parserAndWriterUpdate = suite("When using pgn-parser 1.7 and pgn-writer 1.3");
+
+parserAndWriterUpdate("should keep draw offers when reading and writing", () => {
+  const pgn = "1. e4 e5 ( 1... c5 (=) 2. Nf3 ) 2. Nf3! (=) {text} Nc6 *";
+  const reader = new PgnReader({ pgn });
+  assert.equal(
+    reader.getMoves().map((move) => !!move.drawOffer),
+    [false, false, true, false, true, false],
+  );
+  assert.is(reader.writePgn({ tags: "no" }), pgn);
+  assert.is(reader.writePgn({ tags: "no", drawOffer: "no" }), "1. e4 e5 ( 1... c5 2. Nf3 ) 2. Nf3! {text} Nc6 *");
+});
+
+parserAndWriterUpdate("should read castling written with zeros", () => {
+  const reader = new PgnReader({ pgn: "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. 0-0 Nf6 *" });
+  assert.is(reader.getMove(6).notation.notation, "O-O");
+});
+
+parserAndWriterUpdate("should read ++, and write # only if it is checkmate", () => {
+  const mate = new PgnReader({ pgn: "1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Qxf7++ 1-0" });
+  assert.is(mate.writePgn({ tags: "no" }), "1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Qxf7# 1-0");
+  const check = new PgnReader({ pgn: "1. e4 e5 2. Nf3 d6 3. Bb5++ *" });
+  assert.is(check.writePgn({ tags: "no" }), "1. e4 e5 2. Nf3 d6 3. Bb5+ *");
+});
+
+parserAndWriterUpdate("should read the sample games of the FIDE Laws of Chess, Appendix C", () => {
+  const expected = (move8: string) =>
+    "1. e4 e5 2. Nf3 Nf6 3. d4 exd4 4. e5 Ne4 5. Qxd4 d5 6. exd6 Nxd6 7. Bg5 Nc6 8. " + move8 + " Be7 9. Nbd2 O-O 10. O-O-O Re8 11. Kb1 (=)";
+  const write = (pgn: string) => new PgnReader({ pgn }).writePgn({ tags: "no" });
+  assert.is(
+    write("1.e4 e5 2. Nf3 Nf6 3. d4 exd4 4. e5 Ne4 5. Qxd4 d5 6. exd6 e.p. Nxd6 7. Bg5 Nc6 8. Qe3+ Be7 9. Nbd2 0-0 10. 0-0-0 Re8 11. Kb1 (=)"),
+    expected("Qe3+"),
+  );
+  assert.is(
+    write("1. e4 e5 2. Nf3 Nf6 3. d4 ed4 4. e5 Ne4 5. Qd4 d5 6. ed6 Nd6 7. Bg5 Nc6 8. Qe3 Be7 9 Nbd2 0-0 10. 0-0-0 Re8 11. Kb1 (=)"),
+    expected("Qe3+"),
+  );
+  // Move 8 is different in the text of FIDE
+  assert.is(
+    write("1. e2e4 e7e5 2.Ng1f3 Ng8f6 3. d2d4 e5xd4 4. e4e5 Nf6e4 5. Qd1xd4 d7d5 6. e5xd6 e.p. Ne4xd6 7. Bc1g5 Nb8c6 8. Qd4d3 Bf8e7 9. Nb1d2 0-0 10. 0-0-0 Rf8e8 11. Kb1 (=)"),
+    expected("Qd3"),
+  );
+});
+
+parserAndWriterUpdate("should escape quotes in tags, and write an unrated player as '-'", () => {
+  const pgn = '[White "A \\"B\\" C"]\n[Result "*"]\n[WhiteElo "-"]\n\n1. e4 *';
+  assert.is(new PgnReader({ pgn }).writePgn(), pgn);
+});
+
+parserAndWriterUpdate.run();
